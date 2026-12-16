@@ -1,0 +1,13 @@
+{
+  "name": "switchyard-lab",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Multi-agent rail dispatch and search laboratory",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "test": "node --test",
+    "start": "node server/http.js",
+    "benchmark": "node scripts/benchmark.js",
+    "solve": "node scripts/solve.js"
+  }
+}

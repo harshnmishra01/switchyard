@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Switchyard · Multi-train route planner</title>
+<link rel="stylesheet" href="style.css">
+<header><div><svg viewBox="0 0 36 36" width="36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#bdf575"/><path d="M10 28V8M10 24Q10 18 18 17T26 8M26 28V17" fill="none" stroke="#121c21" stroke-width="3.5"/></svg>Switchyard</div><span>DISPATCH LAB &nbsp; / &nbsp; 02</span></header>
+<main>
+<section class="heading"><div><h1>Rail dispatch</h1><p>Get every train home with the fewest total travel ticks.</p></div>
+<select id="scene" aria-label="Scenario"></select></section>
+<details class="editor">
+<summary>Edit network &amp; train assignments</summary>
+<form id="edit">
+<label>Trips · one start and destination per train<input id="jobs" required maxlength="32" placeholder="AG, JO, GA"></label>
+<label>Tracks · each sequence joins adjacent stations<input id="lines" required maxlength="950" placeholder="ABCDEFG, BHIJKLF, BMNOPQF, JDO"></label>
+<button>Apply changes</button></form>
+<p>Use letters A–Q. Separate entries with commas. For example, ABC joins A to B and B to C. Crossing lines connect only at shared letters.</p>
+<p id="error" role="alert"></p>
+<div class="actions"><button id="save">Save locally</button><button id="load">Load saved</button><button id="share">Copy scenario link</button><button id="download">Export JSON</button></div>
+<p id="notice" role="status"></p></details>
+<div class="grid">
+<section class="panel">
+<div class="bar"><strong>Track map</strong><button id="reset">Restore stations</button></div>
+<svg id="map" viewBox="0 0 790 400" aria-label="Rail network. Select a station to close or reopen it."></svg>
+<div class="bar tools"><button id="play">▶ Play</button><button id="prev" aria-label="Previous tick">‹</button><button id="next" aria-label="Next tick">›</button><input id="tick" type="range" min="0" aria-label="Simulation tick"><output id="time"></output></div>
+</section>
+<aside class="panel"><div class="modes"><button id="cbs">CBS</button><button id="safe">Joint A*</button><button id="solo">Solo BFS</button></div>
+<div id="report" aria-live="polite"></div><div id="routes"></div></aside>
+</div>
+<p class="hint">Select an intermediate station to close or reopen it. Switch to Solo BFS to see where independent routes collide.</p>
+<section class="panel analysis"><div class="bar"><strong>Planner comparison</strong><button id="compare">Run comparison</button></div>
+<div id="comparison" aria-live="polite">Compare travel cost and execution time on the current network.</div></section>
+<details><summary>Conflict search log</summary><div id="log"></div></details>
+<details><summary>How does the solver work?</summary>
+<p>Each tick, a train can wait or move one link. Trains park permanently at their destinations. Sharing a station or swapping places on one link is illegal.</p>
+<p>Solo BFS finds the shortest route for each train independently. Joint A* searches complete train positions together. It ranks schedules by elapsed train-ticks plus the remaining solo distances. Those distances ignore interference, so they never overestimate the remaining cost.</p>
+<p>Conflict-Based Search (CBS) starts with individual shortest paths. For each collision it branches on which train must avoid that station or directed link at that tick. It reroutes one train per branch and explores the lowest combined cost first.</p><p>Total cost adds each train’s arrival tick. A train that arrives early stops accumulating cost. The last arrival sets the playback length.</p></details>
+</main>
+<script src="solver.js"></script><script src="yard.js"></script><script src="planning.js"></script><script src="app.js"></script>
+</html>
